@@ -11,15 +11,15 @@ func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 	// если id нету
 	if id == "" {
-		writeJSON(w, map[string]string{"error": "Нет ID задачи"})
+		writeJSON(w, map[string]string{"error": "Нет ID задачи"}, http.StatusBadRequest)
 		return
 	}
 	// удаляем задачу
 	err := db.DeleteTask(id)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSON(w, map[string]string{"error": err.Error()}, http.StatusInternalServerError)
 		return
 	}
 	// отправляем пустой JSON
-	writeJSON(w, map[string]string{})
+	writeJSON(w, map[string]string{}, http.StatusOK)
 }

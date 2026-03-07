@@ -44,3 +44,11 @@ func Init(dbFile string) error {
 
 	return nil
 }
+
+// закрываем коннект
+func CloseConnect() error {
+	if db != nil {
+		return db.Close()
+	}
+	return nil
+}

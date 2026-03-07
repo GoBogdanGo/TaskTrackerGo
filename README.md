@@ -5,13 +5,9 @@
 Стек проекта: `Golang 1.24.4, SQLite, JavaScript`
 
 ## Запуск локально
-Простой вариант:
+Основной вариант (требуется Go 1.24.4):
 1) [Скачать Архив ](https://github.com/GoBogdanGo/GoFinalProject/archive/refs/heads/main.zip) 
-2) Запустить `StartTracker.bat`, не закрывать командую строку
-
-Альтернативный вариант (требуется Go 1.24.4):
-1) [Скачать Архив ](https://github.com/GoBogdanGo/GoFinalProject/archive/refs/heads/main.zip) 
-2) Открыть `main.go`, запустить терминал Bash
+2) Открыть `main.go` (либо просто папку проекта), запустить терминал Bash
 3) в терминале `go run .`
 4) открыть http://localhost:7540/
 

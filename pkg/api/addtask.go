@@ -11,16 +11,23 @@ import (
 	"module1/pkg/db"
 )
 
-// // десериализация data в JSON
-func writeJSON(w http.ResponseWriter, data any) {
-	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+// собираем и отправляем JSON
+func writeJSON(w http.ResponseWriter, data any, status int) {
 	x, err := json.Marshal(data)
 	if err != nil {
-		// ошибка сборки JSON
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	w.Write(x)
+
+	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+	w.WriteHeader(status)
+
+	// обработка ошибки
+	_, err = w.Write(x)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 }
 
 // проверяем дату
@@ -69,34 +76,34 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	// сериализуем JSON
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSON(w, map[string]string{"error": err.Error()}, http.StatusBadRequest)
 		return
 	}
 
 	err = json.Unmarshal(body, &task)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSON(w, map[string]string{"error": err.Error()}, http.StatusBadRequest)
 		return
 	}
 
 	if strings.TrimSpace(task.Title) == "" {
-		writeJSON(w, map[string]string{"error": "Не указан заголовок задачи"})
+		writeJSON(w, map[string]string{"error": "Не указан заголовок задачи"}, http.StatusBadRequest)
 		return
 	}
-	// проверяем дату
 
+	// проверяем дату
 	err = checkDate(&task)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSON(w, map[string]string{"error": err.Error()}, http.StatusBadRequest)
 		return
 	}
-	// сохраняем задачу и отдаём её id
+
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSON(w, map[string]string{"error": err.Error()}, http.StatusInternalServerError)
 		return
 	}
 
 	// отдаём JSON с id
-	writeJSON(w, map[string]string{"id": strconv.FormatInt(id, 10)})
+	writeJSON(w, map[string]string{"id": strconv.FormatInt(id, 10)}, http.StatusOK)
 }

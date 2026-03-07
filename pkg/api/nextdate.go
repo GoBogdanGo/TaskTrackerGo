@@ -66,7 +66,11 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 
 // считаем следующую дату и возвращаеv её
 func nextDateHandler(w http.ResponseWriter, r *http.Request) {
-
+	// метод только GET
+	if r.Method != http.MethodGet {
+		http.Error(w, "Неверный метод", http.StatusMethodNotAllowed)
+		return
+	}
 	nowForm := r.FormValue("now")
 	dateForm := r.FormValue("date")
 	repeatForm := r.FormValue("repeat")
